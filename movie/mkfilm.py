@@ -117,6 +117,7 @@ def film(disc,out,name):
     pics(plan_[0],plan_[0])
     for a,m in zip(A,plan_[1:]): o.append(a); pics(m,C-1)
     d=struct.pack('>4s10I',b'PAFL',W,Hh,len(P),G,C,plan_[0],n,first,RING,len(o)).ljust(2048,b'\0')+b''.join(o); open(to+'.new','wb').write(d)
+    del rgb # (Windows deletes no file that is still mapped)
     if not os.path.exists(out+'/check_film'):
         os.replace(to+'.new',to); shutil.rmtree(tmp); return f'{to}: {W}x{Hh}, {len(P)} pictures, {G} sounds, {C} sectors a group, {len(d)/1e6:.1f} MB'
     r=subprocess.run([f'{out}/check_film',to+'.new',tmp+'/b.555'],capture_output=True,text=True); e=0; n5=0
