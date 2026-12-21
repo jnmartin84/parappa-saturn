@@ -57,6 +57,7 @@ def fifteen(a):
         k=((P[:,None]-C[None])**2).sum(-1).argmin(1); C=np.array([np.average(P[k==i],axis=0,weights=n[k==i]) if (k==i).any() else C[i] for i in range(15)])
     q=[int(round(c[0]/8.25))|int(round(c[1]/8.25))<<5|int(round(c[2]/8.25))<<10|0x8000 for c in C]; m=dict(zip(u.tolist(),(q[i] for i in k))); return np.vectorize(lambda x:m.get(x,0),otypes=[np.uint16])(a)
 GLASS={'1'} # stages whose flat see-through quads are panes before a VDP2 view (conv/view.py): marked, not drawn; what they cover on VDP1 mixed with them
+BEHIND={'1':{'TOUROU'}} # models seen only through those panes (stage 1's tower, a picture at z 4150 behind the window at 2450): mixed with the pane that faces as they do
 TALL={'7'} # stages where the PS1 leaves out pieces for their size (its GPU draws nothing over 511 lines high): the crowd right before the camera
 CART={'3','6','7'} # stages whose changing pictures wait on the cartridge: each such texture has two places in VDP1's memory instead
 def dot3(a,b):
@@ -166,7 +167,11 @@ def main():
     K,Z,pairs,names_,M,ver,nm_,pose=(S_[k] for k in ('K','Z','pairs','names','M','ver','nm','pose'))
     cuts={(l[1],int(l[2])):int(l[3]) for l in map(str.split,open(H+'/split.txt')) if l[0]==s}
     T={}; tex=[]; texs={}; pals={}; data=b''; far=b''; mo=[]; vt=[]; extra=[]; bends=[]; pc=b''; bl=b''; lost=0; few=0
-    upon=0; flagged=0
+    upon=0; flagged=0; glass={} # the stage's panes: one colour a facing (the PS1 mixes its glass over whatever is behind, see-through or not)
+    if s in GLASS:
+        for m in K:
+            for p in m['pieces']:
+                if p['semi'] and p['g'] is None: glass.setdefault(tuple(np.round(facing(m,p),3)),np.mean([(x&255,x>>8&255,x>>16&255) for x in p['col']],0))
     for mi,m in enumerate(K):
         turn_,under=turns(len(m['pieces']),pairs.get(str(mi),[])); out_={}; lists=[]; zs=Z[m['sum']]
         assert names_[mi]==m['name'] or not under
@@ -239,8 +244,9 @@ def main():
                     def colours(u):
                         c5=[[x>>5*i&31 for i in range(3)] for x in u]
                         if abs(g-128).max()>2: c5=[[int(min(31,v*g[i]/128)) for i,v in enumerate(q)] for q in c5]
-                        for f,gc in panes:
-                            if p['semi'] and dot3(np.asarray(f,float),facing(m,p))>.99: c5=[[(v+int(gc[i])//8)//2 for i,v in enumerate(q)] for q in c5]
+                        if panes or m['name'] in BEHIND.get(s,()):
+                            for f,gc in glass.items():
+                                if dot3(np.asarray(f,float),facing(m,p))>.99: c5=[[(v+int(gc[i])//8)//2 for i,v in enumerate(q)] for q in c5]; break
                         return tuple([0]+[0x8000|q[0]|q[1]<<5|q[2]<<10 if x else 0 for x,q in zip(u,c5)]+[0x8000]*(15-len(u))) # (0: the PS1's clear colour, in another version; VDP2 shows nothing for 0 too)
                     first=colours(u); w=[first]
                     for b_ in alt: # the commonest colour where each number stands
