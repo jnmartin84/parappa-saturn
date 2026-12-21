@@ -40,6 +40,9 @@ Windows:
 It takes 20 to 30 minutes and prints each step. When it is done it prints where the Saturn disc is:
 `out/parappa.cue` and `out/parappa.iso`, in this folder.
 
+The disc shows the Saturn's buttons (A, B, C and Y) where the game shows the PS1's square, cross, circle and triangle.
+Add `--ps1-buttons` to keep the PS1's.
+
 If it stops with a message, the message says what is wrong: most often the disc image is not the US release or is
 damaged, or ffmpeg is not on the PATH.
 
