@@ -46,6 +46,11 @@ Add `--ps1-buttons` to keep the PS1's.
 If it stops with a message, the message says what is wrong: most often the disc image is not the US release or is
 damaged, or ffmpeg is not on the PATH.
 
+## 4. Play it
+
+The disc needs the Saturn's 4 MB RAM cartridge. Without it the program stops after the Sega logo with "no 4 MB
+cartridge". In Mednafen, start it with `-ss.cart extram4`.
+
 ## License
 
 The scripts here are licensed under the Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International
